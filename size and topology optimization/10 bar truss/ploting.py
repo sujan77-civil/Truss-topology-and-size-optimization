@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import os
 
 
-def plot_convergence_curve():
+def plot_convergence_point():
     # Read data
     base_dir = os.path.dirname(os.path.abspath(__file__))
     file_path = os.path.join(base_dir, "fireflies results.xlsx")
@@ -39,16 +39,16 @@ def plot_convergence_curve():
 
     plt.xlabel("Iterations", fontsize=12, fontweight='bold')
     plt.ylabel("Weight (lb)", fontsize=12, fontweight='bold')
-    plt.title("Firefly Algorithm Convergence - Truss Optimization",
+    plt.title("Firefly Algorithm conversion point",
               fontsize=14, fontweight='bold')
     plt.grid(True, alpha=0.3)
     plt.legend(fontsize=10)
     plt.tight_layout()
 
     # Save
-    output_path = os.path.join(base_dir, "convergence_curve.png")
+    output_path = os.path.join(base_dir, "convergence_point.png")
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
-    print(f"Convergence plot saved: {output_path}")
+    print(f"Convergence point saved: {output_path}")
     print(
         f"Optimal weight: {min_weight:.2f} lb (found at iteration {min_index})")
 
@@ -104,3 +104,51 @@ def plot_topologies():
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     print(f"Top 3 unique min-weight topologies saved at: {output_path}")
     plt.show()
+
+
+def convo_plot():
+    # Convert list of dicts to DataFrame
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(base_dir, "fireflies conversion results.xlsx")
+    df = pd.read_excel(file_path)
+
+    iterations = df["iteration"].values
+    weights = df["weight"].values
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    # Cumulative minimum (best weight found so far)
+    best_so_far = np.minimum.accumulate(weights)
+
+    # Find optimum point
+    min_index = np.argmin(best_so_far)
+    min_weight = best_so_far[min_index]
+
+    # Plot
+    plt.figure(figsize=(6, 6))
+    plt.plot(iterations, best_so_far, linewidth=2,
+             color='steelblue', label='Best Weight')
+    plt.axhline(y=min_weight, color='green', linestyle='--', linewidth=1.5,
+                label=f'Optimum: {min_weight:.4f} lb')
+    plt.axvline(x=iterations[min_index], color='red', linestyle='--',
+                linewidth=1, alpha=0.6,
+                label=f'Found at iteration {iterations[min_index]}')
+    plt.scatter(iterations[min_index], min_weight,
+                color='red', zorder=5, s=80)
+
+    plt.xlabel("Iteration", fontsize=12, fontweight='bold')
+    plt.ylabel("Weight (lb)", fontsize=12, fontweight='bold')
+    plt.title("Firefly Algorithm Convergence plot",
+              fontsize=14, fontweight='bold')
+    plt.grid(True, alpha=0.3)
+    plt.legend(fontsize=10)
+    plt.ylim(4850, 5300)
+    plt.tight_layout()
+
+    plt.tight_layout()
+    output_path = os.path.join(
+        base_dir, "Firefly Algorithm Convergence plot.png")
+    plt.savefig(output_path, dpi=300, bbox_inches='tight')
+    # print(f"Top 3 unique min-weight topologies saved at: {output_path}")
+    plt.show()
+
+
+convo_plot()

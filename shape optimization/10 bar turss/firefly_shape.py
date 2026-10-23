@@ -16,7 +16,7 @@ def node_up(node_i, node_j, dmax, beta0, gamma, alpha):
     return node_i
 
 
-def fire_fly(w_cal, LB, UB, Dim, MaxT, Pop_size,  gamma=1, beta0=1, alpha=0.5, alpha_damp=0.978):
+def fire_fly(w_cal, LB, UB, Dim, MaxT, Pop_size,  gamma=1, beta0=1, alpha=0.5, alpha_damp=0.97):
 
     # initialize best solution
     Best_sol = {"area": None, "Node": None,
@@ -54,6 +54,8 @@ def fire_fly(w_cal, LB, UB, Dim, MaxT, Pop_size,  gamma=1, beta0=1, alpha=0.5, a
     if any(not np.isfinite(fireflies["weight"]) for fireflies in fireflies):
         print("solution have infinite weight")
         return Best_sol, Best_weight
+
+    convo = []
 
     # firefly main loops starts now
     for it in range(MaxT):
@@ -115,6 +117,9 @@ def fire_fly(w_cal, LB, UB, Dim, MaxT, Pop_size,  gamma=1, beta0=1, alpha=0.5, a
         # store best solution
         Best_weight[it] = Best_sol["weight"]
 
+        # save data for the coversion plot
+        convo.append({"iteration": it+1, "weight": Best_weight[it]})
+
         # display iteration wize solution
         print(f"iteration{it+1}:best weight ={Best_weight[it]}")
 
@@ -122,4 +127,4 @@ def fire_fly(w_cal, LB, UB, Dim, MaxT, Pop_size,  gamma=1, beta0=1, alpha=0.5, a
         # print(
         #     f"best solution at it {it+1}:{Best_sol['area']}(weight:{Best_sol['weight']}(node:{Best_sol['node']}(bars:{Best_sol['bars']}  )")
 
-    return Best_sol, Best_weight
+    return Best_sol, Best_weight, convo

@@ -23,7 +23,7 @@ UB = 35
 Pop_size = 10
 
 # maximum iteration
-MaxT = 5000
+MaxT = 1000
 
 # light absorption coefficient
 gamma = 1
@@ -35,42 +35,60 @@ beta0 = 1
 alpha = 0.5
 
 # damping coefficient
-alpha_damp = 0.978
+alpha_damp = 0.97
 
 # Instead of a dict, make Best_sol a list to store all solutions
 num_iter = 100
 Best_sol = []
-Best_weight = np.zeros(num_iter)
+Best_convo = []
+Best_weight = []
 
 for i in range(num_iter):
     # Run fireflies algorithm
-    best_sol, Best_weight = fire.fire_fly(
+    best_sol, best_weight, conv = fire.fire_fly(
         W.w_cal, LB, UB, Dim, MaxT, Pop_size,
-        gamma=1, beta0=1, alpha=0.5, alpha_damp=0.95
+        gamma=1, beta0=1, alpha=0.5, alpha_damp=0.97
     )
 
     # Append the solution dict to the list
     Best_sol.append(best_sol)
+    Best_weight.append(float(best_weight[-1]))
+
+    if i == 0 or Best_weight[i] < min(Best_weight[:i]):
+        Best_convo = conv
 
 
 # Get directory of current script file
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 # Create full file path
-file_path = os.path.join(script_dir, "fireflies results.xlsx")
+file_path_1 = os.path.join(script_dir, "fireflies results.xlsx")
 
 # Save dataframe
 df = pd.DataFrame(Best_sol)
+df.to_excel(file_path_1, index=True)
+
+
+# Create full file path
+file_path = os.path.join(script_dir, "fireflies conversion results.xlsx")
+
+# Save dataframe
+df = pd.DataFrame(Best_convo)
 df.to_excel(file_path, index=True)
 
-# plot the conversion curve
-pl.plot_convergence_curve()
+
+# plot the conversion point
+pl.plot_convergence_point()
 plt.show()
 
 # plot the three optimal topology
 pl.plot_topologies()
 plt.show()
 
+
+# plot the conversion curve
+pl.convo_plot()
+plt.show()
 # Filter out invalid solutions
 pop = [individual for individual in Best_sol if individual["weight"] is not None]
 
